@@ -1,4 +1,3 @@
-// Module scripts are deferred, so the document is already parsed when this runs.
 const selector = (css) => document.querySelector(css);
 
 export const ui = Object.freeze({

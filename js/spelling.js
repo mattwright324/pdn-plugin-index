@@ -21,6 +21,13 @@ const SUBSTRINGS = [
     ["ageing", "aging"], ["mould", "mold"], ["plough", "plow"], ["draught", "draft"], ["sceptic", "skeptic"],
     ["manoeuvre", "maneuver"], ["jewellery", "jewelry"], ["judgement", "judgment"],
     ["acknowledgement", "acknowledgment"], ["whilst", "while"], ["amongst", "among"],
+    // mispellings
+    ["caleidoscope", "kaleidoscope"], ["clarifaction", "clarification"], ["psychodelic", "psychedelic"],
+    ["gausian", "gaussian"], ["guassian", "gaussian"], ["transparant", "transparent"],
+    ["backround", "background"], ["gradent", "gradient"], ["threshhold", "threshold"],
+    ["sillhouette", "silhouette"], ["sierpinksi", "sierpinski"],
+    // non-spelling others
+    ["jpeg", "jpg"],
 ];
 
 /** optimise, optimised, optimisation, analyse, ... */

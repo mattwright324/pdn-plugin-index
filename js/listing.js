@@ -44,7 +44,9 @@ export function refreshListing(reorder = false) {
         for (const plugin of plugins) {
             const show = (!results || results.has(plugin)) && plugin.matchesFilters(filters);
             plugin.element.hidden = !show;
-            displayCount += show ? 1 : 0;
+            if (show) {
+                displayCount++;
+            }
 
             if (SHOW_SCORES && show) {
                 showScore(plugin, results?.get(plugin));
@@ -53,7 +55,8 @@ export function refreshListing(reorder = false) {
 
         const byRelevance = filters.order === "relevance";
         const search = `${filters.keywordStyle}:${filters.keywords}`;
-        if (reorder || (byRelevance && search !== sortedSearch) || list.childElementCount !== plugins.length) {
+        const searchChanged = search !== sortedSearch;
+        if (reorder || (byRelevance && searchChanged) || list.childElementCount !== plugins.length) {
             plugins.sort(byRelevance ? relevanceSort(results) : SORTS[filters.order]);
             sortedSearch = search;
 
@@ -69,7 +72,10 @@ export function refreshListing(reorder = false) {
     }
 }
 
-/** @param result - from searchKeywords(); undefined without keywords */
+/**
+ * @param {Plugin} plugin
+ * @param result - from searchKeywords(); undefined without keywords
+ */
 function showScore(plugin, result) {
     let tag = plugin.element.querySelector(".tag-score");
     if (!tag) {

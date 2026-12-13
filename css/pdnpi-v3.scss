@@ -4,7 +4,6 @@
 $filter-bg: #1265A1;
 $nav-bg: darken($filter-bg, 10%);
 
-// White text is ~3.1:1 on each tag color: WCAG AA for bold text, not for normal text (4.5:1).
 $tag-type: #6691e5;
 $tag-new: #40a372;
 $tag-inactive: #d77a33;
@@ -12,7 +11,6 @@ $tag-compat: #8e9295;
 $tag-menu: #e86a6a;
 $tag-dll: #af76f3;
 
-/* Header */
 #brand-sm {
   display: none;
 }
@@ -26,7 +24,6 @@ $tag-dll: #af76f3;
   }
 }
 
-// On small screens only the navbar sticks, against the page rather than this wrapper: the filters are too tall.
 .app-header {
   display: contents;
 }
@@ -54,7 +51,7 @@ $tag-dll: #af76f3;
 }
 
 .container-fluid {
-  max-width: 1094px; // the embedded forum post's width
+  max-width: 1226px;
 }
 
 .form-label {
@@ -80,7 +77,6 @@ footer {
   padding: 50px;
 }
 
-/* Plugins */
 .plugin {
   display: flex;
   flex-direction: column;
@@ -192,11 +188,9 @@ footer {
   }
 }
 
-/* Scroll to top */
 #scrollToTop {
   position: fixed;
   right: 1.25rem;
-  // Not the bottom corner: the embed iframe is taller than most screens.
   bottom: 40%;
   z-index: 1030;
   width: 2.75rem;

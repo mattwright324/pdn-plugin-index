@@ -36,7 +36,6 @@ try {
         `<div class="alert alert-danger mt-3">Failed to load the plugin index.</div>`);
 }
 
-/** List data validation issues in the Data Issues dialog. */
 function showIssues(plugins) {
     const issues = plugins.flatMap(plugin => plugin.validate());
     console.log(`%cFound ${issues.length} data issues`, `font-weight:700;color:${issues.length ? "red" : "green"}`);

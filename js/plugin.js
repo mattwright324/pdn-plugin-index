@@ -1,6 +1,5 @@
 import * as util from "util";
 
-/** Plugin Type dropdown value -> lowercase plugin type. */
 const TYPE_FILTERS = {
     "effect": "effect",
     "adjustment": "adjustment",
@@ -20,7 +19,6 @@ const isBlank = (value) => value == null || String(value).trim() === "";
 const isPositiveNumber = (value) => typeof value === "number" && value > 0;
 const plural = (count, unit) => `${count} ${unit}${count === 1 ? "" : "s"}`;
 
-/** A forum topic or profile URL, e.g. https://forums.paint.net/topic/16643-1px-expansion */
 const forumUrl = (path, id, name) => `https://forums.paint.net/${path}/${util.escapeHtml(id)}-${util.slugify(name)}`;
 
 /** Descriptions contain <br> tags. Escape everything else. */
@@ -40,22 +38,6 @@ function previewCutIndex(desc) {
     return cut;
 }
 
-/**
- * @typedef {Object} RawPluginData - a plugin in index/plugin-index.json
- * @property {string} title
- * @property {string} author
- * @property {number} author_id - forum profile ID
- * @property {number} topic_id - forum topic ID
- * @property {string} desc - may contain <br>
- * @property {string} type - e.g. "Effect", "Adjustment"
- * @property {string} release - date
- * @property {string} status - e.g. "Active", "New"
- * @property {string} compatibility - Paint.NET versions
- * @property {string} dlls - comma-separated
- * @property {string} menu
- * @property {number} [alt_topic] - "See also" topic ID
- */
-
 export class Plugin {
     #data;
     #id = ++instanceCount;
@@ -63,13 +45,11 @@ export class Plugin {
     #altPlugin;
     #element;
 
-    // Lowercase, for filtering
     #authorKey;
     #menuKey;
     #typeKey;
     #statusKey;
 
-    /** @param {RawPluginData} data */
     constructor(data) {
         this.#data = {...data};
         this.#release = new Date(data.release);
@@ -79,7 +59,6 @@ export class Plugin {
         this.#statusKey = util.lower(data.status);
     }
 
-    /** Unique, unlike topic IDs: a plugin pack shares its topic with its plugins. */
     get id() {
         return this.#id;
     }
@@ -112,7 +91,6 @@ export class Plugin {
         return this.#statusKey === "new";
     }
 
-    /** Built on first access. */
     get element() {
         return this.#element ??= util.htmlToElement(this.#toHtml());
     }
@@ -139,21 +117,15 @@ export class Plugin {
         return days > 0 ? `Released ${plural(days, "day")} ago` : "Released today";
     }
 
-    /** @param {keyof RawPluginData} name */
     field(name) {
         return String(this.#data[name] ?? "");
     }
 
-    /**
-     * Find the "See also" plugin for alt_topic.
-     * @param {Object<number, Plugin[]>} pluginsByTopic
-     */
     resolveAltPlugin(pluginsByTopic) {
         const candidates = (pluginsByTopic[this.#data.alt_topic] || []).filter(p => p.title !== this.title);
         this.#altPlugin = candidates.find(p => p.#typeKey === "plugin pack") || candidates[0];
     }
 
-    /** @param {string} filterStatus - any | new | active | inactive */
     matchesStatus(filterStatus) {
         switch (filterStatus) {
             case "new":
@@ -167,12 +139,11 @@ export class Plugin {
         }
     }
 
-    /** @param {string} filterType - "any" or a key of TYPE_FILTERS */
     matchesType(filterType) {
-        return filterType === "any" || this.#typeKey === TYPE_FILTERS[filterType];
+        return filterType === "any"
+            || (Object.hasOwn(TYPE_FILTERS, filterType) && this.#typeKey === TYPE_FILTERS[filterType]);
     }
 
-    /** The dropdown filters, from normalizeFilters(). Keywords are matched in search.js. */
     matchesFilters(filters) {
         return this.matchesStatus(filters.status)
             && this.matchesType(filters.type)
@@ -180,7 +151,6 @@ export class Plugin {
             && (filters.menu === "any" || this.#menuKey === filters.menu);
     }
 
-    /** @returns {string[]} HTML-safe issue descriptions */
     validate() {
         const data = this.#data;
         const issues = [];
@@ -191,7 +161,7 @@ export class Plugin {
             console.log(`${reason} [value=${value}] - ${JSON.stringify(data)}`);
         };
 
-        if (isNaN(this.#release)) {
+        if (Number.isNaN(this.#release.getTime())) {
             logIssue(data.release, "INVALID DATE");
         }
         if (!isPositiveNumber(data.topic_id)) {
@@ -241,7 +211,6 @@ export class Plugin {
         </article>`;
     }
 
-    /** Long descriptions are cut, with a "Show more" button for the rest. */
     #descHtml() {
         const desc = this.field("desc");
         if (desc.length <= DESC_PREVIEW_LENGTH) {
@@ -265,7 +234,6 @@ export class Plugin {
         return `<div class="alt">See also: <a target="_blank" href="${url}">${util.escapeHtml(title ?? "#" + altTopic)}</a></div>`;
     }
 
-    /** The first DLL, and how many more there are. */
     static #dllHtml(dlls) {
         if (!dlls.length || dlls.join().toLowerCase() === "n/a") {
             return "N/A";

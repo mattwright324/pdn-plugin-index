@@ -3,7 +3,6 @@ import * as util from "util";
 import {buildPermalink, resetFilters} from "filters";
 import {refreshListing} from "listing";
 
-/** Create Bootstrap tooltips on first hover, so dynamically added elements get them too. */
 export function enableDynamicTooltips() {
     document.addEventListener("mouseover", e => {
         const target = e.target.closest('[data-bs-toggle="tooltip"]');
@@ -17,9 +16,9 @@ export function initEventListeners() {
     const debouncedRefresh = util.debounce(() => refreshListing(), 150);
     ui.inputKeywords.addEventListener("input", debouncedRefresh);
 
-    [ui.comboKeywordStyle, ui.comboStatus, ui.comboType, ui.comboAuthor, ui.comboMenu].forEach(control => {
+    for (const control of [ui.comboKeywordStyle, ui.comboStatus, ui.comboType, ui.comboAuthor, ui.comboMenu]) {
         control.addEventListener("change", () => refreshListing());
-    });
+    }
 
     ui.comboOrder.addEventListener("change", () => refreshListing(true));
     ui.btnPermalink.addEventListener("click", copyPermalink);

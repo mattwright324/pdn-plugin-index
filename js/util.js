@@ -1,6 +1,5 @@
 const collator = new Intl.Collator(undefined, {sensitivity: "base"});
 
-/** Case- and accent-insensitive comparison, for Array.sort(). */
 export const alphaSort = (a, b) => collator.compare(a, b);
 
 export const lower = (value) => String(value ?? "").trim().toLowerCase();
@@ -43,5 +42,4 @@ export const htmlToElement = (html) => {
     return template.content.firstElementChild;
 };
 
-/** Whether a <select> has an option with this value, without building a selector from untrusted input. */
 export const hasOption = (select, value) => Array.from(select.options).some(option => option.value === value);

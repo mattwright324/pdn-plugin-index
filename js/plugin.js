@@ -75,6 +75,10 @@ export class Plugin {
         return this.#data.author;
     }
 
+    get authorId() {
+        return this.#data.author_id;
+    }
+
     get menu() {
         return this.#data.menu;
     }

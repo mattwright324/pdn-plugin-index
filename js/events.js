@@ -1,6 +1,7 @@
 import {ui} from "dom";
 import * as util from "util";
-import {buildPermalink, resetFilters} from "filters";
+import {buildSearchProperties, createSearchEventScheduler, findAuthorId} from "analytics";
+import {buildPermalink, DEFAULTS, normalizeFilters, resetFilters} from "filters";
 import {refreshListing} from "listing";
 
 export function enableDynamicTooltips() {
@@ -12,19 +13,30 @@ export function enableDynamicTooltips() {
     });
 }
 
-export function initEventListeners() {
-    const debouncedRefresh = util.debounce(() => refreshListing(), 150);
+let plugins = [];
+let scheduleSearchEvent;
+
+export function initEventListeners(indexedPlugins) {
+    plugins = indexedPlugins;
+    scheduleSearchEvent = createSearchEventScheduler(properties => {
+        if (typeof window.plausible === "function") {
+            window.plausible("pdnpi_search", {props: properties});
+        }
+    });
+
+    const refreshAndTrack = (reorder = false) => trackSearch(refreshListing(reorder));
+    const debouncedRefresh = util.debounce(() => refreshAndTrack(), 150);
     ui.inputKeywords.addEventListener("input", debouncedRefresh);
 
     for (const control of [ui.comboKeywordStyle, ui.comboStatus, ui.comboType, ui.comboAuthor, ui.comboMenu]) {
-        control.addEventListener("change", () => refreshListing());
+        control.addEventListener("change", () => refreshAndTrack());
     }
 
-    ui.comboOrder.addEventListener("change", () => refreshListing(true));
+    ui.comboOrder.addEventListener("change", () => refreshAndTrack(true));
     ui.btnPermalink.addEventListener("click", copyPermalink);
     ui.btnResetFilters.addEventListener("click", () => {
         resetFilters();
-        refreshListing(true);
+        refreshAndTrack(true);
     });
 
     // Not Bootstrap collapse: its height animation can't apply to inline text, so it only adds a delay.
@@ -44,6 +56,16 @@ export function initEventListeners() {
     ui.btnScrollToTop.addEventListener("click", () => {
         window.scrollTo({top: 0, left: 0, behavior: "smooth"});
     });
+}
+
+export function trackSearch(resultCount) {
+    if (!scheduleSearchEvent) {
+        return;
+    }
+
+    const filters = normalizeFilters();
+    const authorId = filters.author === DEFAULTS.author ? null : findAuthorId(plugins, filters.author);
+    scheduleSearchEvent(buildSearchProperties(filters, DEFAULTS, resultCount, authorId));
 }
 
 let permalinkResetTimers = [];

@@ -27,8 +27,8 @@ try {
     filters.applyUrlParams();
 
     listing.setPlugins(plugins);
-    events.initEventListeners();
-    listing.refreshListing(true);
+    events.initEventListeners(plugins);
+    events.trackSearch(listing.refreshListing(true));
 } catch (error) {
     console.error("Failed to initialize:", error);
     ui.pluginCount.textContent = "Error";

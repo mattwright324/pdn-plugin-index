@@ -66,9 +66,11 @@ export function refreshListing(reorder = false) {
         }
 
         ui.pluginCount.textContent = `${displayCount} / ${plugins.length}`;
+        return displayCount;
     } catch (err) {
         console.error("Refresh failed:", err);
         ui.pluginCount.textContent = "Error";
+        return null;
     }
 }
 
